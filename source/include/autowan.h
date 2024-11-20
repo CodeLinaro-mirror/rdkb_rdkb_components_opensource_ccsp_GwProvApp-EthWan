@@ -34,6 +34,15 @@
 #define ETHWAN_INF_NAME "nsgmii0"
 #endif
 #define WAN_PHY_NAME "erouter0"
+
+#ifdef UNIT_TEST_DOCKER_SUPPORT
+#ifndef DOCSIS_INF_NAME
+#define DOCSIS_INF_NAME "cm0"
+#endif
+#ifndef ETHWAN_INF_NAME
+#define ETHWAN_INF_NAME "eth0"
+#endif
+#endif
  
 void AutoWAN_main();
 #endif

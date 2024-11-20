@@ -16,16 +16,22 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
+#ifndef MOCK_GWPROVABS_H
+#define MOCK_GWPROVABS_H
 
-#include "gtest/gtest.h"
+#include <gtest/gtest.h>
+#include <gmock/gmock.h>
+#include "../../include/gw_prov_ethwan.h"
 
-int add(int num1,int num2)
-{
-    return (num1+num2);
-}
+class GWPROVABS {
+public:
+    virtual ~GWPROVABS() {}
+    virtual void getWanMacAddress(const macaddr_t* macAddr) = 0;
+};
 
-TEST(Add, PositiveCase)
-{
-    EXPECT_EQ(30,add(10,20));
-    EXPECT_EQ(50,add(30,20));
-}
+class GWPROVABS_Mock : public GWPROVABS {
+public:
+    MOCK_METHOD(void, getWanMacAddress, (const macaddr_t*), (override));
+};
+
+#endif // MOCK_GWPROVABS_H

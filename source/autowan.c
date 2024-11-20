@@ -48,8 +48,13 @@
 #define WAN_MODE_DOCSIS		2
 #define WAN_MODE_UNKNOWN	3
 
+#ifndef UNIT_TEST_DOCKER_SUPPORT
 #define AUTOWAN_RETRY_CNT	3
 #define AUTOWAN_RETRY_INTERVAL	80 /* TBD */
+#else
+#define AUTOWAN_RETRY_CNT       1
+#define AUTOWAN_RETRY_INTERVAL  1
+#endif
 /*#define MAC_ADDR_LEN    6
 
 typedef struct mac_addr
@@ -367,6 +372,9 @@ void ManageWanModes(int mode)
         else
         {
            TryAltWan(&try_mode);
+#ifdef UNIT_TEST_DOCKER_SUPPORT
+              break;
+#endif
         }
     } // while(1)
 }

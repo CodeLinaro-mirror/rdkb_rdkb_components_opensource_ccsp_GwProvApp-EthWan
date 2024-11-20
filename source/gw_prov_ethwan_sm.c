@@ -72,6 +72,11 @@
 #include "rdk_debug.h"
 #endif
 
+#ifndef UNIT_TEST_DOCKER_SUPPORT
+#define STATIC static
+#else
+#define STATIC
+#endif
 
 /* Global Variables*/
 //char log_buff[1024];
@@ -178,8 +183,8 @@ static int netids_inited = 0;
 static int webui_started = 0;
 static int once = 0;
 
-static void check_lan_wan_ready();
-static void LAN_start();
+STATIC void check_lan_wan_ready();
+STATIC void LAN_start();
 static int hotspot_started = 0;
 #if defined(_PLATFORM_IPQ_)
 static appCallBack *obj_l[CB_REG_CNT_MAX];
@@ -187,7 +192,7 @@ static appCallBack *obj_l[CB_REG_CNT_MAX];
 unsigned char ethwan_ifname[ 64 ];
 #if !defined(_PLATFORM_IPQ_) && (!defined(_PLATFORM_RASPBERRYPI_) && !defined(_PLATFORM_TURRIS_))
 #if !defined(FEATURE_RDKB_WAN_MANAGER)
-static unsigned char tftpserverStarted = FALSE;
+STATIC unsigned char tftpserverStarted = FALSE;
 #endif
 #endif
 #if !defined(_PLATFORM_RASPBERRYPI_) && !defined(_PLATFORM_TURRIS_)
@@ -225,8 +230,8 @@ GwProvSetLED
 static int bridge_mode = BRMODE_ROUTER;
 static int active_mode = BRMODE_ROUTER;
 
-static void GWPEthWan_EnterBridgeMode(void);
-static void GWPEthWan_EnterRouterMode(void);
+STATIC void GWPEthWan_EnterBridgeMode(void);
+STATIC void GWPEthWan_EnterRouterMode(void);
 
 static int bridgeModeInBootup = 0;
 
@@ -246,7 +251,7 @@ validate_mode(int* bridge_mode)
     GWPROVETHWANLOG(" %s : bridge_mode = %d\n", __FUNCTION__, *bridge_mode);
  }
 
-static int getSyseventBridgeMode(int bridgeMode) {
+STATIC int getSyseventBridgeMode(int bridgeMode) {
         
     //Erouter mode takes precedence over bridge mode. If erouter is disabled, 
     //global bridge mode is returned. Otherwise partial bridge or router  mode
@@ -273,21 +278,17 @@ static int getSyseventBridgeMode(int bridgeMode) {
             {
                 return BRMODE_GLOBAL_BRIDGE;
             }
-            break; /* 2 */
         
             case 3:
             {
                 return BRMODE_PRIMARY_BRIDGE;
             }
-            break; /* 3 */
         
             default: /* 0 */
             {
                 return BRMODE_ROUTER;
             }
-            break;
         }
-
         return BRMODE_ROUTER;
 }
 /**************************************************************************/
@@ -317,7 +318,7 @@ int GWPEthWan_SyseventGetStr(const char *name, unsigned char *out_value, int out
  *  \brief Get Syscfg Integer Value
  *  \return int/-1
  **************************************************************************/
-static int GWPEthWan_SysCfgGetInt(const char *name)
+STATIC int GWPEthWan_SysCfgGetInt(const char *name)
 {
    char out_value[20];
    int outbufsz = sizeof(out_value);
@@ -369,7 +370,7 @@ int GWP_GetEthWanLinkStatus()
 }
 #endif
 #if !defined(FEATURE_RDKB_WAN_MANAGER)
-static int GWP_EthWanLinkDown_callback()
+STATIC int GWP_EthWanLinkDown_callback()
 {
 	GWPROVETHWANLOG(" Entry %s \n", __FUNCTION__);
         system("sysevent set phylink_wan_state down");
@@ -391,7 +392,7 @@ static int GWP_EthWanLinkDown_callback()
 #endif
 #if !defined(_PLATFORM_IPQ_) && !defined(_PLATFORM_RASPBERRYPI_) && !defined(_PLATFORM_TURRIS_)
 #if !defined(FEATURE_RDKB_WAN_MANAGER)
-static int ethGetPHYRate
+STATIC int ethGetPHYRate
     (
         CCSP_HAL_ETHSW_PORT PortId
     )
@@ -457,7 +458,7 @@ static int ethGetPHYRate
 #endif
 #endif
 #if !defined(FEATURE_RDKB_WAN_MANAGER)
-static int GWP_EthWanLinkUp_callback()
+STATIC int GWP_EthWanLinkUp_callback()
 {
 	GWPROVETHWANLOG(" Entry %s \n", __FUNCTION__);
 	system("sysevent set phylink_wan_state up");
@@ -792,7 +793,7 @@ int GWP_RegisterEthWan_Callback(appCallBack *pAppCallBack)
  	return 0;
  }
 #endif
-static void check_lan_wan_ready()
+STATIC void check_lan_wan_ready()
 {
         char lan_st[16];
         char wan_st[16];
@@ -812,7 +813,7 @@ static void check_lan_wan_ready()
 	return;
 }
 
-static void GWPEthWan_EnterBridgeMode(void)
+STATIC void GWPEthWan_EnterBridgeMode(void)
 {
     //GWP_UpdateEsafeAdminMode(DOCESAFE_ENABLE_DISABLE);
     //DOCSIS_ESAFE_SetErouterOperMode(DOCESAFE_EROUTER_OPER_DISABLED);
@@ -841,7 +842,7 @@ static void GWPEthWan_EnterBridgeMode(void)
 }
 
 //Actually enter router mode
-static void GWPEthWan_EnterRouterMode(void)
+STATIC void GWPEthWan_EnterRouterMode(void)
 {
          /* Coverity Issue Fix - CID:71381 : UnInitialised varible */
 #if !defined (NO_MOCA_FEATURE_SUPPORT)
@@ -872,7 +873,7 @@ static void GWPEthWan_EnterRouterMode(void)
     system("sysevent set forwarding-restart");
 }
 
-static void GWPEthWan_ProcessUtopiaRestart(void)
+STATIC void GWPEthWan_ProcessUtopiaRestart(void)
 {
     // This function is called when "system-restart" event is received, This
     // happens when WEBUI change bridge configuration. We do not restart the
@@ -884,12 +885,12 @@ static void GWPEthWan_ProcessUtopiaRestart(void)
     //int loc_eRouterMode = GWP_SysCfgGetInt("last_erouter_mode");
     
     active_mode = getSyseventBridgeMode(bridge_mode);
-
+ 
     printf("bridge_mode = %d, active_mode = %d\n", bridge_mode, active_mode);
     GWPROVETHWANLOG(" bridge_mode = %d, active_mode = %d\n", bridge_mode, active_mode);
 
     if (oldActiveMode == active_mode) return; // Exit if no transition
-    
+
     webui_started = 0;
     switch ( active_mode) 
     {
@@ -993,7 +994,7 @@ static void *GWPEthWan_sysevent_handler(void *data)
    sysevent_set(sysevent_fd, sysevent_token, "gw_prov-status", "up", 0);
    for (;;)
    {
-        unsigned char name[25], val[42],buf[BUF_SIZE];;
+        unsigned char name[33], val[42],buf[BUF_SIZE];;
         int namelen = sizeof(name);
         int vallen  = sizeof(val);
         int err;
@@ -1372,6 +1373,9 @@ static void *GWPEthWan_sysevent_handler(void *data)
 #endif
             else
             {
+#ifdef UNIT_TEST_DOCKER_SUPPORT
+               break;
+#endif
                GWPROVETHWANLOG( "undefined event %s \n",name);
             }			
         }
@@ -1683,7 +1687,7 @@ static bool GWPEthWan_Register_sysevent()
 }
 
 #if !defined(_PLATFORM_IPQ_)
-static int GWP_ETHWAN_Init()
+STATIC int GWP_ETHWAN_Init()
 {
     int status = 0;
     int thread_status = 0;
@@ -1805,7 +1809,7 @@ static void daemonize(void)
 }
 #endif
 
-static void LAN_start() {
+STATIC void LAN_start() {
         GWPROVETHWANLOG("Utopia starting lan...\n");
 #if defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_)
 	int bridge_mode = 0;
@@ -1850,7 +1854,7 @@ static void LAN_start() {
 //#define EROUTER_PRIV_NET(X)      "172.31.255." #X /* X=25 is CM and X=40 is eRouter */
 #if !defined(_PLATFORM_IPQ_) && (!defined(_PLATFORM_RASPBERRYPI_) && !defined(_PLATFORM_TURRIS_))
 #if !defined(FEATURE_RDKB_WAN_MANAGER)
-static void GWP_CreateTFTPServerForCMConsoleLogs()
+STATIC void GWP_CreateTFTPServerForCMConsoleLogs()
 {
  	char cmd[BUF_SIZE]; 
  	if (!tftpserverStarted)
@@ -1873,7 +1877,11 @@ static void GWP_CreateTFTPServerForCMConsoleLogs()
  *  \param[in] argv
  *  \return Currently, never exits
  **************************************************************************/
+#ifdef UNIT_TEST_DOCKER_SUPPORT
+int UT_main(int argc, char *argv[])
+#else
 int main(int argc, char *argv[])
+#endif
 {
     UNREFERENCED_PARAMETER(argc);
     int status = 0;
@@ -1994,7 +2002,11 @@ int main(int argc, char *argv[])
 
 	while(1)
 	{
-		sleep(30);
+#ifndef UNIT_TEST_DOCKER_SUPPORT
+            sleep(30);
+#else
+            break;
+#endif
 	}
     }
 #else
